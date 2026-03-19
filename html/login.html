@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Login</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>User Login</h1>
+        <p class="error" id="error" hidden></p>
+        <form id="loginForm">
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <div class="field">
+                <button type="submit">Login</button>
+            </div>
+        </form>
+        <p class="link"><a href="register.html">Don't have an account? Register</a></p>
+    </div>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var errEl = document.getElementById('error');
+            errEl.hidden = true;
+
+            var form = e.target;
+            var data = {
+                username: form.username.value.trim(),
+                password: form.password.value
+            };
+
+            fetch('../api/login.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data),
+                credentials: 'include'
+            })
+            .then(function (res) { return res.json(); })
+            .then(function (result) {
+                if (result.success) {
+                    window.location.href = 'dashboard.html';
+                } else {
+                    errEl.textContent = result.error || 'Invalid username or password.';
+                    errEl.hidden = false;
+                }
+            })
+            .catch(function () {
+                errEl.textContent = 'Login failed. Please try again.';
+                errEl.hidden = false;
+            });
+        });
+    </script>
+</body>
+</html>

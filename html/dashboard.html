@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-wrapper">
+        <header class="dashboard-header">
+            <div class="dashboard-header-inner">
+                <h1>Dashboard</h1>
+                <a href="logout.php" class="btn-logout">Logout</a>
+            </div>
+            <p class="welcome" id="welcome">Loading...</p>
+        </header>
+        <main class="dashboard-main" id="dashboardMain" hidden>
+            <div class="dashboard-cards">
+                <div class="card card-info">
+                    <h2>Account Overview</h2>
+                    <dl class="card-list">
+                        <dt>Status</dt>
+                        <dd>Active</dd>
+                        <dt>Member since</dt>
+                        <dd>January 2025</dd>
+                        <dt>Plan</dt>
+                        <dd>Standard</dd>
+                    </dl>
+                </div>
+                <div class="card card-activity">
+                    <h2>Recent Activity</h2>
+                    <ul class="activity-list">
+                        <li><span class="activity-time">Today</span> — Signed in successfully</li>
+                        <li><span class="activity-time">This week</span> — Profile viewed 3 times</li>
+                        <li><span class="activity-time">This month</span> — 5 logins</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        fetch('../api/check_session.php', { credentials: 'include' })
+            .then(function (res) { return res.json(); })
+            .then(function (result) {
+                if (result.loggedIn) {
+                    var name = result.full_name || result.username || 'User';
+                    document.getElementById('welcome').textContent = 'Welcome, ' + name + '!';
+                    document.getElementById('dashboardMain').hidden = false;
+                } else {
+                    window.location.href = 'login.html';
+                }
+            })
+            .catch(function () {
+                window.location.href = 'login.html';
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>User Registration</h1>
+        <ul class="errors" id="errors" hidden></ul>
+        <form id="registerForm">
+            <div class="field">
+                <label for="full_name">Full Name</label>
+                <input type="text" id="full_name" name="full_name" required>
+            </div>
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="field">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <div class="field">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" required>
+            </div>
+            <div class="field">
+                <span class="label">Gender</span>
+                <div class="radio-group">
+                    <label><input type="radio" name="gender" value="male"> Male</label>
+                    <label><input type="radio" name="gender" value="female"> Female</label>
+                    <label><input type="radio" name="gender" value="other"> Other</label>
+                </div>
+            </div>
+            <div class="field">
+                <button type="submit">Register</button>
+            </div>
+        </form>
+        <p class="link"><a href="login.html">Already have an account? Log in</a></p>
+    </div>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var errEl = document.getElementById('errors');
+            errEl.hidden = true;
+            errEl.innerHTML = '';
+
+            var form = e.target;
+            var data = {
+                full_name: form.full_name.value.trim(),
+                username: form.username.value.trim(),
+                email: form.email.value.trim(),
+                password: form.password.value,
+                confirm_password: form.confirm_password.value,
+                gender: (form.querySelector('input[name="gender"]:checked') || {}).value || ''
+            };
+
+            fetch('../api/register.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data),
+                credentials: 'include'
+            })
+            .then(function (res) { return res.json(); })
+            .then(function (result) {
+                if (result.success) {
+                    window.location.href = 'login.html';
+                } else {
+                    var list = document.getElementById('errors');
+                    (result.errors || []).forEach(function (msg) {
+                        var li = document.createElement('li');
+                        li.textContent = msg;
+                        list.appendChild(li);
+                    });
+                    list.hidden = false;
+                }
+            })
+            .catch(function () {
+                var list = document.getElementById('errors');
+                var li = document.createElement('li');
+                li.textContent = 'Registration failed. Please try again.';
+                list.appendChild(li);
+                list.hidden = false;
+            });
+        });
+    </script>
+</body>
+</html>
